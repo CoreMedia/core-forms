@@ -114,7 +114,7 @@ public class FormController  {
   @ResponseBody
   @PostMapping(value = FORM_EDITOR_SUBMIT_URL)
   public FormProcessingResult socialFormAction(@PathVariable(name = "currentContext") CMChannel navigation,
-                                               @PathVariable FormEditor target,
+                                               @PathVariable(name = "target") FormEditor target,
                                                @RequestParam MultiValueMap<String, String> postData,
                                                HttpServletRequest request,
                                                HttpServletResponse response) throws Exception {
