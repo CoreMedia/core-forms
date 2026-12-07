@@ -43,8 +43,11 @@ import com.tallence.formeditor.parser.AbstractFormElementParser;
 import com.tallence.formeditor.cae.serializer.FormElementSerializerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration;
+import com.coremedia.blueprint.cae.config.BlueprintHandlersCaeBaseLibConfiguration;
+import com.coremedia.blueprint.cae.util.DefaultSecureHashCodeGeneratorStrategy;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.ImportResource;
 import org.springframework.context.annotation.PropertySource;
@@ -62,19 +65,25 @@ import static org.springframework.beans.factory.config.BeanDefinition.SCOPE_SING
  */
 @ImportResource(
         value = {
-                "classpath:/META-INF/coremedia/component-forms.xml",
-                "classpath:/com/tallence/formeditor/cae/testdata/bundle-replace-context.xml",}
+                "classpath:/com/tallence/formeditor/cae/testdata/bundle-replace-context.xml",
+                "classpath:/META-INF/coremedia/component-formeditor-contentbeans.xml"}
         , reader = ResourceAwareXmlBeanDefinitionReader.class)
 @PropertySource("classpath:com/tallence/formeditor/cae/test.properties")
+@ComponentScan(basePackages = {
+        "com.tallence.formeditor.cae.actions",
+        "com.tallence.formeditor.cae.serializer",
+        "com.tallence.formeditor.cae.mocks"
+})
 @EnableConfigurationProperties({
         DeliveryConfigurationProperties.class,
         CaeConfigurationProperties.class
 })
 @Import({
+        WebMvcAutoConfiguration.class,
+        BlueprintHandlersCaeBaseLibConfiguration.class,
         BlueprintI18nCaeBaseLibConfiguration.class,
         CaeHandlerServicesConfiguration.class,
         ContentTestConfiguration.class,
-        WebMvcAutoConfiguration.class,
         FormEditorConfiguration.class
 })
 public class FormTestConfiguration {
@@ -129,6 +138,35 @@ public class FormTestConfiguration {
                                 ResourceBundleInterceptor pageResourceBundlesInterceptor,
                                 @Value("${formEditor.cae.encodeData:true}") boolean encodeFormData) {
     return new FormController(formActions, defaultFormAction, recaptchaService, formFreemarkerFacade, currentContextService, messageSource, pageResourceBundlesInterceptor, encodeFormData);
+  }
+
+  @Bean
+  DefaultSecureHashCodeGeneratorStrategy secureHashCodeGeneratorStrategy() {
+    DefaultSecureHashCodeGeneratorStrategy strategy = new DefaultSecureHashCodeGeneratorStrategy();
+    strategy.setEncoding("UTF-8");
+    return strategy;
+  }
+
+  @Bean
+  org.springframework.web.servlet.LocaleResolver localeResolver() {
+    return new org.springframework.web.servlet.i18n.SessionLocaleResolver();
+  }
+
+  @Bean
+  View richtextMarkupView() {
+    var view = org.mockito.Mockito.mock(com.coremedia.objectserver.view.XmlMarkupView.class);
+    org.mockito.Mockito.doAnswer(inv -> {
+      org.xml.sax.ContentHandler handler = inv.getArgument(2);
+      var attrs = new org.xml.sax.helpers.AttributesImpl();
+      handler.startElement("", "div", "div", attrs);
+      handler.startElement("", "p", "p", attrs);
+      char[] text = "Description of the page".toCharArray();
+      handler.characters(text, 0, text.length);
+      handler.endElement("", "p", "p");
+      handler.endElement("", "div", "div");
+      return null;
+    }).when(view).render(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    return view;
   }
 
   @Bean
