@@ -27,9 +27,23 @@ public class ReCaptchaServiceImpl implements ReCaptchaService {
   private static final String CHARSET_UTF_8 = StandardCharsets.UTF_8.name();
 
   private final ReCaptchaAuthentication defaultCredentials;
+  private final boolean demoMode;
 
   public ReCaptchaServiceImpl(ReCaptchaAuthentication defaultCredentials) {
+    this(defaultCredentials, false);
+  }
+
+  public ReCaptchaServiceImpl(ReCaptchaAuthentication defaultCredentials, boolean demoMode) {
     this.defaultCredentials = defaultCredentials;
+    this.demoMode = demoMode;
+    if (demoMode) {
+      LOG.warn("Google reCaptcha runs in DEMO MODE: spam-protected forms are accepted without any check. Do not use in production.");
+    }
+  }
+
+  @Override
+  public boolean isDemoMode() {
+    return demoMode;
   }
 
   /**
@@ -38,6 +52,10 @@ public class ReCaptchaServiceImpl implements ReCaptchaService {
    * The context is currently ignored. Use it if you need multiple secrets for your sites.
    */
   public String getWebsiteSecretForSite(CMNavigation currentContext) {
+    // demo mode: no key, so the frontend does not load the reCaptcha widget
+    if (demoMode) {
+      return "";
+    }
     return defaultCredentials.websiteSecret;
   }
 
@@ -57,6 +75,10 @@ public class ReCaptchaServiceImpl implements ReCaptchaService {
    * @return true, if the google reCaptcha service validates the request, false otherwise.
    */
   public boolean isHuman(String googleReCaptchaResponse, CMNavigation currentContext) {
+    if (demoMode) {
+      LOG.debug("reCaptcha demo mode: request accepted without a check");
+      return true;
+    }
 
     URLConnection connection;
     String query;

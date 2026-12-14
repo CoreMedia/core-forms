@@ -257,6 +257,10 @@ public class FormController  {
    * @return true, if google says, the token is valid
    */
   private boolean isHumanByReCaptcha(FormEditor target, CMChannel currentContext, MultiValueMap<String, String> postData) {
+    if (recaptchaService.isDemoMode()) {
+      // demo mode: there is no widget and thus no token in the request
+      return true;
+    }
     try {
       String googleReCaptchaResponse = postData.get("g-recaptcha-response").get(0);
       return recaptchaService.isHuman(googleReCaptchaResponse, currentContext);

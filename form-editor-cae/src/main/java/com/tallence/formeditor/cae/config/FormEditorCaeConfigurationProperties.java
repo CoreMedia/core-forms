@@ -10,6 +10,18 @@ public class FormEditorCaeConfigurationProperties {
 
   private String googleReCaptchaWebsiteSecret = "";
   private String googleReCaptchaServerSecret = "";
+  /**
+   * Demo mode for spam protection: no Google keys needed, every submit is accepted. Never use in production.
+   */
+  private boolean googleReCaptchaDemoMode = false;
+
+  public boolean isGoogleReCaptchaDemoMode() {
+    return googleReCaptchaDemoMode;
+  }
+
+  public void setGoogleReCaptchaDemoMode(boolean googleReCaptchaDemoMode) {
+    this.googleReCaptchaDemoMode = googleReCaptchaDemoMode;
+  }
 
   public String getGoogleReCaptchaWebsiteSecret() {
     return googleReCaptchaWebsiteSecret;

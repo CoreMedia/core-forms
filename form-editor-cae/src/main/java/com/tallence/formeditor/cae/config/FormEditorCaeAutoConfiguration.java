@@ -35,7 +35,8 @@ public class FormEditorCaeAutoConfiguration {
 
   @Bean
   public ReCaptchaService reCaptchaService(FormEditorCaeConfigurationProperties formEditorCaeConfigurationProperties) {
-    return new ReCaptchaServiceImpl(new ReCaptchaServiceImpl.ReCaptchaAuthentication(formEditorCaeConfigurationProperties.getGoogleReCaptchaWebsiteSecret(), formEditorCaeConfigurationProperties.getGoogleReCaptchaServerSecret()));
+    return new ReCaptchaServiceImpl(new ReCaptchaServiceImpl.ReCaptchaAuthentication(formEditorCaeConfigurationProperties.getGoogleReCaptchaWebsiteSecret(), formEditorCaeConfigurationProperties.getGoogleReCaptchaServerSecret()),
+            formEditorCaeConfigurationProperties.isGoogleReCaptchaDemoMode());
   }
 
   // TODO: Configure cache capacity for FormConfigCacheKey

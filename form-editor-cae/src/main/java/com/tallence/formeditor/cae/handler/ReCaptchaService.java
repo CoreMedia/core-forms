@@ -39,4 +39,12 @@ public interface ReCaptchaService {
    */
   boolean isHuman(String googleReCaptchaResponse, CMNavigation currentContext);
 
+  /**
+   * Demo mode: no Google keys and no call to Google. Every submit of a spam-protected form counts as human.
+   * Only meant for demo systems, never for production.
+   */
+  default boolean isDemoMode() {
+    return false;
+  }
+
 }
