@@ -21,7 +21,6 @@ import com.tallence.formeditor.validator.ConsentFormCheckboxValidator;
 import org.springframework.stereotype.Component;
 
 import static com.coremedia.cap.util.CapStructUtil.*;
-import static java.util.Optional.ofNullable;
 
 /**
  * Parser for elements of type {@link ConsentFormCheckBox}
@@ -50,11 +49,10 @@ public class ConsentFormCheckBoxParser extends AbstractFormElementParser<Consent
       formElement.setLinkTarget(elementData.getLink(FORM_LINK_TARGET));
     }
 
-    ofNullable(getSubstruct(elementData, FORM_DATA_VALIDATOR)).ifPresent(struct -> {
-      ConsentFormCheckboxValidator validator = new ConsentFormCheckboxValidator();
-
-      validator.setMandatory(getBoolean(struct, FORM_VALIDATOR_MANDATORY));
-      formElement.setValidator(validator);
-    });
+    // A consent ("Einverständnis") is always mandatory, independent of the mandatory flag set in Studio:
+    // a form must not be submitted without the user's consent.
+    ConsentFormCheckboxValidator validator = new ConsentFormCheckboxValidator();
+    validator.setMandatory(true);
+    formElement.setValidator(validator);
   }
 }
