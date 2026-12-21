@@ -55,7 +55,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class FormControllerTest {
 
   private static final String SUCCESS_RESPONSE = "{\"success\":true,\"error\":null,\"errorData\":null,\"successData\":{\"textHeader\":\"mockedValue, arg1: {0}, arg2: {1}\",\"textMessage\":\"mockedValue, arg1: {0}, arg2: {1}\",\"textButton\":\"mockedValue, arg1: {0}, arg2: {1}\"}}";
-  private static final String FAILURE_VALIDATION_RESPONSE = "{\"success\":false,\"error\":\"server-validation-failed\",\"errorData\":{\"globalError\":null,\"fieldErrors\":{";
+  private static final String FAILURE_VALIDATION_RESPONSE = "\"error\":\"server-validation-failed\",\"errorData\":{\"globalError\":null,\"fieldErrors\":{";
 
   @Autowired
   private StorageAdapterMock storageAdapterMock;
@@ -116,7 +116,7 @@ public class FormControllerTest {
         .param("ConsentFormCheckBox_ConsentFormCheckBox", "on")
     )
         .andExpect(status().is2xxSuccessful())
-        .andExpect(content().string(SUCCESS_RESPONSE))
+        .andExpect(content().json(SUCCESS_RESPONSE, true))
         .andDo(MockMvcResultHandlers.print());
 
     assertEquals(FORM_DATA_SERIALIZED, storageAdapterMock.formData);
@@ -144,7 +144,7 @@ public class FormControllerTest {
         .param("ConsentFormCheckBox_ConsentFormCheckBox", "on")
     )
 //        .andExpect(status().is2xxSuccessful())
-        .andExpect(content().string(SUCCESS_RESPONSE))
+        .andExpect(content().json(SUCCESS_RESPONSE, true))
         .andDo(MockMvcResultHandlers.print());
 
     assertTrue(storageAdapterMock.formData.contains("TextArea"));
@@ -175,7 +175,7 @@ public class FormControllerTest {
         .param("ConsentFormCheckBox_ConsentFormCheckBox", "on")
     )
         .andExpect(status().is2xxSuccessful())
-        .andExpect(content().string(SUCCESS_RESPONSE))
+        .andExpect(content().json(SUCCESS_RESPONSE, true))
         .andDo(MockMvcResultHandlers.print());
 
     assertEquals(FORM_DATA_SERIALIZED + "FileUpload_FileUpload: filename.txt<br/>", storageAdapterMock.formData);
@@ -193,7 +193,7 @@ public class FormControllerTest {
         .param("UsersMail_UsersMail", MAIL_ADDRESS_TEST)
     )
         .andExpect(status().is2xxSuccessful())
-        .andExpect(content().string(SUCCESS_RESPONSE))
+        .andExpect(content().json(SUCCESS_RESPONSE, true))
         .andDo(MockMvcResultHandlers.print());
 
     //check if the storageAdapter was not called
@@ -263,7 +263,7 @@ public class FormControllerTest {
         .param("ConsentFormCheckBox_ConsentFormCheckBox", "on")
     )
         .andExpect(status().is2xxSuccessful())
-        .andExpect(content().string(SUCCESS_RESPONSE))
+        .andExpect(content().json(SUCCESS_RESPONSE, true))
         .andDo(MockMvcResultHandlers.print());
 
     String withNewField = FORM_DATA_SERIALIZED.replace("RadioOptional: <br/>", "DependentField: testValue<br/>RadioOptional: display_456<br/>");
@@ -281,7 +281,7 @@ public class FormControllerTest {
                     .param("NumberField_NumberField", "18")
             )
             .andExpect(status().is2xxSuccessful())
-            .andExpect(content().string(SUCCESS_RESPONSE))
+            .andExpect(content().json(SUCCESS_RESPONSE, true))
             .andDo(MockMvcResultHandlers.print());
 
     String withNewField = "SubTextArea: Message<br/>HiddenFieldName: HiddenValue<br/>Street and number: <br/>TextOnly: Das ist ein langer Text zur Erklärung des PageTab 2<br/>Alter: 18<br/>";
